@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clasificador de Perros y Gatos + Adaptabilidad | Alexis Sanchez</title>
+
+<style>
+  body { font-family: Arial, sans-serif; background: #f3f5f8; color: #222; margin: 0; }
+  .contenedor { max-width: 800px; margin: 0 auto; padding: 20px; }
+  .tarjeta { background: white; border: 1px solid #ccc; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+
+  /* Botones de las pestañas */
+  .pestanas button { padding: 10px 16px; border: 1px solid #ccc; background: #eee; cursor: pointer; font-size: 16px; }
+  .pestanas button.activa { background: #2457c5; color: white; }
+
+  /* Botones para elegir entre subir foto o usar cámara */
+  .modos { margin-bottom: 12px; }
+  .modos button { padding: 8px 14px; border: 1px solid #ccc; background: #eee; cursor: pointer; font-size: 15px; }
+  .modos button.activa { background: #2457c5; color: white; }
+
+  video { width: 100%; max-height: 300px; background: black; }
+
+  label { display: block; margin-top: 10px; }
+  select { width: 100%; padding: 6px; margin-top: 4px; font-size: 15px; }
+  .boton { margin-top: 16px; padding: 10px 16px; background: #2457c5; color: white; border: 0; border-radius: 6px; font-size: 16px; cursor: pointer; }
+
+  img { max-width: 100%; max-height: 300px; margin-top: 12px; }
+  .resultado { font-size: 18px; font-weight: bold; margin-top: 12px; }
+  .error { color: #b3382c; }
+
+  .oculto { display: none; }
+
+  /* Estilo para el desplegable del prompt */
+  details { margin-top: 16px; background: #f8f9fa; padding: 10px; border-radius: 6px; }
+  details summary { cursor: pointer; font-weight: bold; color: #2457c5; }
+  pre { white-space: pre-wrap; font-size: 13px; background: #eee; padding: 10px; border-radius: 4px; }
+</style>
+</head>
+
+<body>
+<div class="contenedor">
+
+  <h1>Clasificador Inteligente</h1>
+  <p class="subtitulo">Desarrollado por: <strong>Alexis Sanchez 9-719-42</strong></p>
+
+  <!-- ===================== PESTAÑAS ===================== -->
+  <div class="pestanas">
+    <button id="boton-perros" class="activa" onclick="mostrarPanel('perros')">Perros y gatos</button>
+    <button id="boton-estudiante" onclick="mostrarPanel('estudiante')">Adaptabilidad del estudiante</button>
+    <button id="boton-aprendizaje" onclick="mostrarPanel('aprendizaje')">Cómo aprendo</button>
+  </div>
+
+  <!-- ===================== PANEL 1: PERROS Y GATOS ===================== -->
+  <div id="panel-perros" class="tarjeta">
+    <h2>¿Perro o gato?</h2>
+
+    <div class="modos">
+      <button id="boton-subir" class="activa" onclick="elegirModo('subir')">Subir foto</button>
+      <button id="boton-camara" onclick="elegirModo('camara')">Usar cámara</button>
+    </div>
+
+    <div id="bloque-subir">
+      <input type="file" id="foto" accept="image/*" onchange="analizarFoto()">
+    </div>
+
+    <div id="bloque-camara" class="oculto">
+      <video id="video" autoplay playsinline muted></video>
+      <br>
+      <button class="boton" onclick="encenderCamara()">Activar cámara</button>
+      <button class="boton" onclick="tomarFoto()">Tomar foto y analizar</button>
+      <p>La cámara solo funciona si la página se abre con https o desde tu propio computador.</p>
+    </div>
+
+    <img id="vista-previa" class="oculto" alt="Imagen que se analiza">
+    <div id="resultado-perros" class="resultado"></div>
+  </div>
+
+  <!-- ===================== PANEL 2: ADAPTABILIDAD ===================== -->
+  <div id="panel-estudiante" class="tarjeta oculto">
+    <h2>Datos del estudiante</h2>
+
+    <label>Género
+      <select id="Gender">
+        <option value="Boy">Niño / hombre</option>
+        <option value="Girl">Niña / mujer</option>
+      </select>
+    </label>
+
+    <label>Rango de edad
+      <select id="Age">
+        <option value="1-5">1 a 5 años</option>
+        <option value="6-10">6 a 10 años</option>
+        <option value="11-15">11 a 15 años</option>
+        <option value="16-20">16 a 20 años</option>
+        <option value="21-25">21 a 25 años</option>
+        <option value="26-30">26 a 30 años</option>
+      </select>
+    </label>
+
+    <label>Nivel educativo
+      <select id="Education Level">
+        <option value="School">Escuela</option>
+        <option value="College">Colegio</option>
+        <option value="University">Universidad</option>
+      </select>
+    </label>
+
+    <label>Tipo de institución
+      <select id="Institution Type">
+        <option value="Government">Pública</option>
+        <option value="Non Government">Privada</option>
+      </select>
+    </label>
+
+    <label>Estudia informática
+      <select id="IT Student">
+        <option value="Yes">Sí</option>
+        <option value="No">No</option>
+      </select>
+    </label>
+
+    <label>Vive en la ciudad
+      <select id="Location">
+        <option value="Yes">Sí</option>
+        <option value="No">No</option>
+      </select>
+    </label>
+
+    <label>Cortes de electricidad
+      <select id="Load-shedding">
+        <option value="Low">Pocos</option>
+        <option value="High">Muchos</option>
+      </select>
+    </label>
+
+    <label>Situación económica
+      <select id="Financial Condition">
+        <option value="Poor">Baja</option>
+        <option value="Mid">Media</option>
+        <option value="Rich">Alta</option>
+      </select>
+    </label>
+
+    <label>Tipo de internet
+      <select id="Internet Type">
+        <option value="Wifi">Wi-Fi</option>
+        <option value="Mobile Data">Datos móviles</option>
+      </select>
+    </label>
+
+    <label>Tipo de red
+      <select id="Network Type">
+        <option value="2G">2G</option>
+        <option value="3G">3G</option>
+        <option value="4G">4G</option>
+      </select>
+    </label>
+
+    <label>Horas de clase al día
+      <select id="Class Duration">
+        <option value="0">Ninguna</option>
+        <option value="1-3">1 a 3 horas</option>
+        <option value="3-6">3 a 6 horas</option>
+      </select>
+    </label>
+
+    <label>La institución tiene plataforma virtual (LMS)
+      <select id="Self Lms">
+        <option value="Yes">Sí</option>
+        <option value="No">No</option>
+      </select>
+    </label>
+
+    <label>Dispositivo principal
+      <select id="Device">
+        <option value="Computer">Computadora</option>
+        <option value="Tab">Tableta</option>
+        <option value="Mobile">Celular</option>
+      </select>
+    </label>
+
+    <button class="boton" onclick="evaluarEstudiante()">Evaluar adaptabilidad</button>
+
+    <div id="resultado-estudiante" class="resultado"></div>
+
+    <!-- Botón que aparece después de evaluar -->
+    <button id="boton-continuar" class="boton oculto" onclick="mostrarPanel('aprendizaje')">
+      Continuar: ¿cómo aprendo mejor?
+    </button>
+  </div>
+
+  <!-- ===================== PANEL 3: CÓMO APRENDO ===================== -->
+  <div id="panel-aprendizaje" class="tarjeta oculto">
+    <h2>¿Cómo te gusta aprender?</h2>
+
+    <label>1. Cuando aprendo algo nuevo prefiero...
+      <select class="pregunta-estilo">
+        <option value="V">ver un video, un diagrama o un esquema</option>
+        <option value="A">escuchar una explicación o un podcast</option>
+      </select>
+    </label>
+
+    <label>2. Para recordar un tema...
+      <select class="pregunta-estilo">
+        <option value="V">hago dibujos o resúmenes con colores</option>
+        <option value="A">lo repito en voz alta o lo explico a alguien</option>
+      </select>
+    </label>
+
+    <label>3. En clase me concentro mejor cuando...
+      <select class="pregunta-estilo">
+        <option value="V">hay diapositivas e imágenes</option>
+        <option value="A">el profesor explica hablando y hay conversación</option>
+      </select>
+    </label>
+
+    <label>4. Para aprender una herramienta tecnológica nueva...
+      <select class="pregunta-estilo">
+        <option value="V">miro infografías o capturas de pantalla</option>
+        <option value="A">escucho un tutorial</option>
+      </select>
+    </label>
+
+    <label>5. Cuando algo no lo entiendo...
+      <select class="pregunta-estilo">
+        <option value="V">pido un dibujo o un ejemplo visual</option>
+        <option value="A">pido que me lo expliquen hablando</option>
+      </select>
+    </label>
+
+    <button class="boton" onclick="pedirRecomendacion()">Obtener recomendación</button>
+
+    <div id="resultado-aprendizaje" class="resultado" style="white-space: pre-line;"></div>
+
+    <details id="detalle-prompt" class="oculto">
+      <summary>Ver el prompt que armó el sistema basado en conocimiento</summary>
+      <pre id="texto-prompt"></pre>
+    </details>
+  </div>
+
+</div>
+
+<script>
+// ---------------------------------------------------------
+// DIRECCIÓN DEL SERVIDOR (actualiza con tu enlace de ngrok)
+// ---------------------------------------------------------
+const SERVIDOR = "https://tweet-process-recolor.ngrok-free.dev";
+const ENCABEZADO_NGROK = { "ngrok-skip-browser-warning": "true" };
+
+// Variable global para guardar el nivel de adaptabilidad
+let ultimoNivel = null;
+
+// ---------------------------------------------------------
+// CAMBIAR DE PESTAÑA
+// ---------------------------------------------------------
+function mostrarPanel(nombre) {
+  // Ocultar todos los paneles
+  document.getElementById("panel-perros").classList.add("oculto");
+  document.getElementById("panel-estudiante").classList.add("oculto");
+  document.getElementById("panel-aprendizaje").classList.add("oculto");
+
+  // Quitar clase activa de todos los botones
+  document.getElementById("boton-perros").classList.remove("activa");
+  document.getElementById("boton-estudiante").classList.remove("activa");
+  document.getElementById("boton-aprendizaje").classList.remove("activa");
+
+  // Mostrar el panel elegido y activar su botón
+  document.getElementById("panel-" + nombre).classList.remove("oculto");
+  document.getElementById("boton-" + nombre).classList.add("activa");
+
+  // Apagar cámara si salimos de perros y gatos
+  apagarCamara();
+}
+
+// ---------------------------------------------------------
+// MODELO 1: PERROS Y GATOS
+// ---------------------------------------------------------
+function elegirModo(modo) {
+  document.getElementById("bloque-subir").classList.add("oculto");
+  document.getElementById("bloque-camara").classList.add("oculto");
+  document.getElementById("boton-subir").classList.remove("activa");
+  document.getElementById("boton-camara").classList.remove("activa");
+
+  document.getElementById("bloque-" + modo).classList.remove("oculto");
+  document.getElementById("boton-" + modo).classList.add("activa");
+
+  if (modo === "subir") apagarCamara();
+}
+
+function analizarFoto() {
+  const archivo = document.getElementById("foto").files[0];
+  if (!archivo) return;
+  enviarImagen(archivo);
+}
+
+let flujoCamara = null;
+
+async function encenderCamara() {
+  try {
+    flujoCamara = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    document.getElementById("video").srcObject = flujoCamara;
+  } catch (error) {
+    document.getElementById("resultado-perros").textContent = "No se pudo abrir la cámara. Permite el acceso en el navegador o usa la opción Subir foto.";
+  }
+}
+
+function apagarCamara() {
+  if (flujoCamara) {
+    flujoCamara.getTracks().forEach(pista => pista.stop());
+    flujoCamara = null;
+  }
+  document.getElementById("video").srcObject = null;
+}
+
+function tomarFoto() {
+  const video = document.getElementById("video");
+  if (!flujoCamara) return;
+
+  const lienzo = document.createElement("canvas");
+  lienzo.width = video.videoWidth;
+  lienzo.height = video.videoHeight;
+  lienzo.getContext("2d").drawImage(video, 0, 0);
+  lienzo.toBlob(imagen => enviarImagen(imagen), "image/jpeg", 0.9);
+}
+
+async function enviarImagen(imagen) {
+  const cajaResultado = document.getElementById("resultado-perros");
+  const vistaPrevia = document.getElementById("vista-previa");
+  vistaPrevia.src = URL.createObjectURL(imagen);
+  vistaPrevia.classList.remove("oculto");
+  cajaResultado.textContent = "Analizando...";
+
+  const paquete = new FormData();
+  paquete.append("imagen", imagen, "foto.jpg");
+
+  try {
+    const respuesta = await fetch(SERVIDOR + "/api/perros-gatos", {
+      method: "POST",
+      body: paquete,
+      headers: ENCABEZADO_NGROK
+    });
+    const datos = await respuesta.json();
+
+    const animal = datos.etiqueta === "perro" ? "🐶 Perro" : "🐱 Gato";
+    const porcentaje = (datos.confianza * 100).toFixed(1);
+    cajaResultado.textContent = animal + " (" + porcentaje + " % de confianza)";
+    cajaResultado.classList.remove("error");
+  } catch (error) {
+    cajaResultado.textContent = "No se pudo conectar con el servidor. Revisa que Colab siga ejecutándose y que el enlace sea el actual.";
+    cajaResultado.classList.add("error");
+  }
+}
+
+// ---------------------------------------------------------
+// MODELO 2: ADAPTABILIDAD DEL ESTUDIANTE
+// ---------------------------------------------------------
+const PREGUNTAS = [
+  "Gender", "Age", "Education Level", "Institution Type",
+  "IT Student", "Location", "Load-shedding", "Financial Condition",
+  "Internet Type", "Network Type", "Class Duration", "Self Lms", "Device"
+];
+
+const NIVELES = { "High": "Alta", "Moderate": "Moderada", "Low": "Baja" };
+
+async function evaluarEstudiante() {
+  const cajaResultado = document.getElementById("resultado-estudiante");
+  cajaResultado.textContent = "Evaluando...";
+
+  const respuestas = {};
+  for (const pregunta of PREGUNTAS) {
+    respuestas[pregunta] = document.getElementById(pregunta).value;
+  }
+
+  try {
+    const respuesta = await fetch(SERVIDOR + "/api/adaptabilidad", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...ENCABEZADO_NGROK },
+      body: JSON.stringify(respuestas)
+    });
+    const datos = await respuesta.json();
+
+    // Guardar el nivel para usarlo después en la recomendación
+    ultimoNivel = datos.nivel;
+
+    // Mostrar el botón Continuar
+    document.getElementById("boton-continuar").classList.remove("oculto");
+
+    let texto = "Adaptabilidad: " + NIVELES[datos.nivel];
+    for (const p of datos.probabilidades) {
+      texto += "\n" + NIVELES[p.nivel] + ": " + (p.prob * 100).toFixed(1) + " %";
+    }
+    cajaResultado.style.whiteSpace = "pre-line";
+    cajaResultado.textContent = texto;
+    cajaResultado.classList.remove("error");
+
+  } catch (error) {
+    cajaResultado.textContent = "No se pudo conectar con el servidor. Revisa que Colab siga ejecutándose y que el enlace sea el actual.";
+    cajaResultado.classList.add("error");
+  }
+}
+
+// ---------------------------------------------------------
+// MODELO 3: CÓMO APRENDO (SBC + Gemini)
+// ---------------------------------------------------------
+async function pedirRecomendacion() {
+  const cajaResultado = document.getElementById("resultado-aprendizaje");
+  cajaResultado.textContent = "Preparando tu recomendación...";
+  cajaResultado.classList.remove("error");
+
+  // Leer las 5 letras (V o A)
+  const letras = [];
+  for (const pregunta of document.querySelectorAll(".pregunta-estilo")) {
+    letras.push(pregunta.value);
+  }
+
+  // Leer la edad del formulario de adaptabilidad
+  const edad = document.getElementById("Age").value;
+
+  try {
+    const respuesta = await fetch(SERVIDOR + "/api/recomendacion", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...ENCABEZADO_NGROK
+      },
+      body: JSON.stringify({
+        respuestas: letras,
+        nivel: ultimoNivel,
+        edad: edad
+      })
+    });
+
+    if (!respuesta.ok) {
+      throw new Error("HTTP " + respuesta.status);
+    }
+
+    const datos = await respuesta.json();
+
+    // Mostrar estilo + recomendación
+ const recomendacionLimpia = (datos.recomendacion || "").replace(/\*/g, "");
+
+cajaResultado.textContent =
+  `Tu estilo: ${datos.estilo}\n\n${recomendacionLimpia}`;
+
+cajaResultado.style.whiteSpace = "pre-line";
+
+    // Mostrar el prompt del SBC
+    document.getElementById("texto-prompt").textContent = datos.prompt;
+    document.getElementById("detalle-prompt").classList.remove("oculto");
+
+  } catch (error) {
+    if (error.message === "HTTP 404") {
+      cajaResultado.textContent = "El servidor no tiene la ruta /api/recomendacion.\nEn Colab: Entorno de ejecución → Reiniciar sesión y ejecuta todas las celdas en orden.";
+    } else if (error.message.startsWith("HTTP")) {
+      cajaResultado.textContent = "El servidor respondió con un error (" + error.message + ").\nMira el mensaje de error en la celda del servidor en Colab.";
+    } else if (error.name === "SyntaxError") {
+      cajaResultado.textContent = "El servidor no devolvió datos válidos. Revisa que el enlace de ngrok sea el actual.";
+    } else {
+      cajaResultado.textContent = "No se pudo conectar con el servidor. Revisa que Colab siga ejecutándose y que el enlace de ngrok sea el actual.";
+    }
+    cajaResultado.classList.add("error");
+  }
+}
+</script>
+
+</body>
+</html>
